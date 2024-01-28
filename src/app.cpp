@@ -7,7 +7,7 @@ const char* WINDOW_NAME = "fun";
 
 App::App() {
     // init SDL
-    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+    if (SDL_Init(SDL_INIT_EVERYTHING) < 0) {
         printf("SDL could not initialize! SDL_Error: %s\n", SDL_GetError());
     }
     // Create window
@@ -15,21 +15,40 @@ App::App() {
         WINDOW_NAME, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
         SCREEN_WIDTH, SCREEN_HEIGHT, (SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE));
     // null check
-    if (m_pWindow == NULL) {
+    if (m_pWindow == nullptr) {
         printf("failed to init window %s \n", SDL_GetError());
+    }
+    m_pRenderer = SDL_CreateRenderer(m_pWindow, -1, SDL_RENDERER_ACCELERATED);
+    if (m_pRenderer == nullptr) {
+        printf("failed to init renderer %s \n", SDL_GetError());
     }
     m_pIsRunning = true;
 }
 
 void App::render() {
+    SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,0x00,0xFF);
     // Get window surface
-    SDL_Surface* screenSurface = SDL_GetWindowSurface(m_pWindow);
-    // Fill the surface white
-    SDL_FillRect(screenSurface, NULL,
-                 SDL_MapRGB(screenSurface->format, 27, 25, 24));
-    // SDL_BlitSurface(TextSurface, nullptr, SDL_GetWindowSurface(window),
-    //                 nullptr);
-    SDL_UpdateWindowSurface(m_pWindow);
+    SDL_Rect box;
+    for (int i = 0; i <= 10; i++) {
+        box.h = 24;
+        box.w = 28;
+
+        box.x = i + (20 * i);
+        box.y = i + (20 * i);
+        printf("box %d \n", i);
+        SDL_RenderFillRect(m_pRenderer, &box);
+    }
+    SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,80,0xFF);
+    for (int i = 0; i <= 10; i++) {
+        box.h = 24;
+        box.w = 28;
+
+        box.x = SCREEN_WIDTH - (20 * i);
+        box.y = SCREEN_HEIGHT - (20 * i);
+        printf("box %d \n", i);
+        SDL_RenderFillRect(m_pRenderer, &box);
+    }
+    SDL_RenderPresent(m_pRenderer);
 }
 
 void App::eventLoop() {
@@ -40,7 +59,6 @@ void App::eventLoop() {
             // quit
             if (event.type == SDL_QUIT) {
                 App::~App();
-                break;
             }
             // window resized
             if (event.type == SDL_WINDOWEVENT &&
