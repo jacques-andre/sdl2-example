@@ -1,6 +1,4 @@
 #include "app.h"
-#include <chrono>
-#include <thread>
 
 const int SCREEN_WIDTH = 640;
 const int SCREEN_HEIGHT = 480;
@@ -42,8 +40,11 @@ void App::eventLoop() {
                 App::~App();
             }
             // window resized
+            int w, h = 0;
+            SDL_GetWindowSizeInPixels(m_pWindow, &w, &h);
             if (event.type == SDL_WINDOWEVENT &&
-                event.window.event == SDL_WINDOWEVENT_RESIZED) {
+                event.window.event == SDL_WINDOWEVENT_RESIZED
+                && (m_pHeight != h && m_pWidth != w)) {
                 SDL_GetWindowSizeInPixels(m_pWindow, &m_pWidth, &m_pHeight);
                 printf("window has been resized! w: %d h: %d \n", m_pWidth, m_pHeight);
                 render();
@@ -62,8 +63,7 @@ void App::draw() {
 
         box.x = i + (20 * i);
         box.y = i + (20 * i);
-        printf("box %d \n", i);
-        std::this_thread::sleep_for(std::chrono::nanoseconds(30000000));
+        printf("drawing box... %d \n", i);
         SDL_RenderFillRect(m_pRenderer, &box);
     }
     SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,80,0xFF);
@@ -73,8 +73,7 @@ void App::draw() {
 
         box.x = m_pWidth - (20 * i);
         box.y = m_pHeight - (20 * i);
-        printf("box %d \n", i);
-        std::this_thread::sleep_for(std::chrono::nanoseconds(30000000));
+        printf("drawing box... %d \n", i);
         SDL_RenderFillRect(m_pRenderer, &box);
     }
     SDL_RenderPresent(m_pRenderer);
