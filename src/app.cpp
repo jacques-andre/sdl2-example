@@ -1,5 +1,6 @@
 #include "app.h"
-#include "SDL_ttf.h"
+#include <chrono>
+#include <thread>
 
 const int SCREEN_WIDTH = 640;
 const int SCREEN_HEIGHT = 480;
@@ -22,33 +23,13 @@ App::App() {
     if (m_pRenderer == nullptr) {
         printf("failed to init renderer %s \n", SDL_GetError());
     }
+    SDL_GetWindowSizeInPixels(m_pWindow, &m_pWidth, &m_pHeight);
     m_pIsRunning = true;
 }
 
 void App::render() {
-    SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,0x00,0xFF);
-    // Get window surface
-    SDL_Rect box;
-    for (int i = 0; i <= 10; i++) {
-        box.h = 24;
-        box.w = 28;
-
-        box.x = i + (20 * i);
-        box.y = i + (20 * i);
-        printf("box %d \n", i);
-        SDL_RenderFillRect(m_pRenderer, &box);
-    }
-    SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,80,0xFF);
-    for (int i = 0; i <= 10; i++) {
-        box.h = 24;
-        box.w = 28;
-
-        box.x = SCREEN_WIDTH - (20 * i);
-        box.y = SCREEN_HEIGHT - (20 * i);
-        printf("box %d \n", i);
-        SDL_RenderFillRect(m_pRenderer, &box);
-    }
-    SDL_RenderPresent(m_pRenderer);
+    // draw boxes
+    draw();
 }
 
 void App::eventLoop() {
@@ -63,12 +44,40 @@ void App::eventLoop() {
             // window resized
             if (event.type == SDL_WINDOWEVENT &&
                 event.window.event == SDL_WINDOWEVENT_RESIZED) {
-                int w, h = 0;
-                SDL_GetWindowSizeInPixels(m_pWindow, &w, &h);
-                printf("window has been resized! w: %d h: %d \n", w, h);
+                SDL_GetWindowSizeInPixels(m_pWindow, &m_pWidth, &m_pHeight);
+                printf("window has been resized! w: %d h: %d \n", m_pWidth, m_pHeight);
+                render();
             }
         }
     }
+}
+
+void App::draw() {
+    SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,0x00,0xFF);
+    // Get window surface
+    SDL_Rect box;
+    for (int i = 0; i <= 10; i++) {
+        box.h = 24;
+        box.w = 28;
+
+        box.x = i + (20 * i);
+        box.y = i + (20 * i);
+        printf("box %d \n", i);
+        std::this_thread::sleep_for(std::chrono::nanoseconds(30000000));
+        SDL_RenderFillRect(m_pRenderer, &box);
+    }
+    SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,80,0xFF);
+    for (int i = 0; i <= 10; i++) {
+        box.h = 24;
+        box.w = 28;
+
+        box.x = m_pWidth - (20 * i);
+        box.y = m_pHeight - (20 * i);
+        printf("box %d \n", i);
+        std::this_thread::sleep_for(std::chrono::nanoseconds(30000000));
+        SDL_RenderFillRect(m_pRenderer, &box);
+    }
+    SDL_RenderPresent(m_pRenderer);
 }
 
 App::~App() {
