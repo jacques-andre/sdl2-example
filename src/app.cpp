@@ -40,11 +40,8 @@ void App::eventLoop() {
                 App::~App();
             }
             // window resized
-            int w, h = 0;
-            SDL_GetWindowSizeInPixels(m_pWindow, &w, &h);
             if (event.type == SDL_WINDOWEVENT &&
-                event.window.event == SDL_WINDOWEVENT_RESIZED
-                && (m_pHeight != h && m_pWidth != w)) {
+                event.window.event == SDL_WINDOWEVENT_RESIZED) {
                 SDL_GetWindowSizeInPixels(m_pWindow, &m_pWidth, &m_pHeight);
                 printf("window has been resized! w: %d h: %d \n", m_pWidth, m_pHeight);
                 render();
