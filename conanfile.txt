@@ -1,6 +1,7 @@
 [requires]
 sdl/2.28.3
 sdl_ttf/2.20.2
+include
 [generators]
 CMakeDeps
 CMakeToolchain
