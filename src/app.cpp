@@ -28,6 +28,7 @@ App::App() {
 void App::render() {
     // draw boxes
     draw();
+    SDL_RenderPresent(m_pRenderer);
 }
 
 void App::eventLoop() {
@@ -54,26 +55,14 @@ void App::draw() {
     SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,0x00,0xFF);
     // Get window surface
     SDL_Rect box;
-    for (int i = 0; i <= 10; i++) {
-        box.h = 24;
-        box.w = 28;
-
-        box.x = i + (20 * i);
-        box.y = i + (20 * i);
-        printf("drawing box... %d \n", i);
-        SDL_RenderFillRect(m_pRenderer, &box);
+    for (int i = 0; i <= 200; i++) {
+        int xStart = 0;
+        int xEnd = m_pWidth;
+        int yStart = 10 + (i*10);
+        int yEnd = (i+1) * 10;
+        SDL_RenderDrawLine(m_pRenderer, xStart, yStart, xEnd, yEnd);
+        SDL_SetRenderDrawBlendMode(m_pRenderer, SDL_BLENDMODE_ADD);
     }
-    SDL_SetRenderDrawColor(m_pRenderer, 0xFF,0x00,80,0xFF);
-    for (int i = 0; i <= 10; i++) {
-        box.h = 24;
-        box.w = 28;
-
-        box.x = m_pWidth - (20 * i);
-        box.y = m_pHeight - (20 * i);
-        printf("drawing box... %d \n", i);
-        SDL_RenderFillRect(m_pRenderer, &box);
-    }
-    SDL_RenderPresent(m_pRenderer);
 }
 
 App::~App() {
